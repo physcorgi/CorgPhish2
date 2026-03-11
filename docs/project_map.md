@@ -52,6 +52,12 @@
 - `.github/ISSUE_TEMPLATE/` — шаблоны Issues.
 - `.github/PULL_REQUEST_TEMPLATE.md` — шаблон PR.
 
+## Тестовый контур
+- `package.json` — npm scripts для запуска тестов и coverage.
+- `tests/unit/` — unit-тесты на `node:test`.
+- `tests/integration/` — integration runner и генератор сценариев на `348` запусков.
+- `tests/helpers/` — вспомогательные mock-утилиты для тестов.
+
 ## Скрипты
 - `scripts/build-content.sh` — объединяет модули `src/content/*` в один `content.js`.
 - `scripts/verify.sh` — проверка перед сборкой: пересборка content script, версия, состав и обязательные файлы.

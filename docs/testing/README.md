@@ -23,3 +23,17 @@
 - [Unit-тесты](./unit-tests.md)
 - [Интеграционные тесты](./integration-tests.md)
 - [Пользовательское тестирование](./user-testing.md)
+
+## Как запускать
+```bash
+npm test
+npm run test:unit
+npm run test:integration
+npm run test:coverage
+```
+
+Техническая структура:
+- `tests/unit/*.test.mjs` — unit-тесты по модулям и core-логике.
+- `tests/integration/run-integration.mjs` — integration runner.
+- `tests/integration/scenarios.mjs` — генератор сценариев на `348` прогонов.
+- `tests/helpers/chrome-mock.mjs` — mock `chrome` для unit-тестов data layer.

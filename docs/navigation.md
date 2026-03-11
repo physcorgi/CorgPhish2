@@ -75,6 +75,7 @@
 - `.github/dependabot.yml` — обновления GitHub Actions.
 - `.github/workflows/build.yml` — CI-проверка и сборка артефакта.
 - `.github/workflows/release.yml` — выпуск релиза по тегу `vX.Y.Z`.
+- `tests/` — исполняемые unit/integration тесты и test helpers.
 
 ## 6) Быстрые маршруты по задачам
 

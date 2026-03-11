@@ -60,6 +60,23 @@
 - `verify.sh` пересобирает content script, проверяет обязательные файлы и выводит версию из `manifest.json`.
 - `package.sh` создаёт релизный ZIP-архив в `dist/`.
 
+## Тесты
+Для проекта добавлен исполняемый test harness на встроенном `node:test`.
+
+Команды:
+
+```bash
+npm test
+npm run test:unit
+npm run test:integration
+npm run test:coverage
+```
+
+Что входит в контур:
+- `96` unit-тестов по пяти группам.
+- Integration runner на `348` сценариев с проверкой итоговой сводки.
+- Coverage-отчёт для unit-части.
+
 ## CI/CD
 - `.github/workflows/build.yml` проверяет проект на каждый `push` и `pull_request`.
 - `.github/workflows/release.yml` публикует релиз по тегу `vX.Y.Z`.
