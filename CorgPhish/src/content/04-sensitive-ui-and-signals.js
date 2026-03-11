@@ -1,4 +1,6 @@
-  // Модуль 4: предупреждения на странице и сбор сигналов для popup/inspection.
+  // RU: Модуль 4. Баннеры предупреждений и сбор page signals для popup/inspection.
+  // EN: Module 4. On-page warnings and page signal collection for popup/inspection.
+  // Баннер живёт в DOM самой страницы и не требует отдельного layout-файла.
   const createSensitiveBanner = () => {
     const existing = document.getElementById("corgphish-sensitive-banner");
     if (existing) return existing;

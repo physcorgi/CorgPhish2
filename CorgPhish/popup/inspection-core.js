@@ -1,4 +1,5 @@
-// Pure inspection resolver reused by popup and test runners.
+// RU: Чистый решатель итогового вердикта. Не зависит от chrome API и поэтому легко тестируется.
+// EN: Pure inspection resolver reused by popup and test runners.
 import { findSpoofCandidate, isLikelyDomain, normalizeHost } from "./utils.js";
 
 export const resolveInspection = async ({
@@ -12,6 +13,7 @@ export const resolveInspection = async ({
   predict = async () => ({ verdict: null, status: "error" }),
   now = Date.now
 }) => {
+  // Собираем единый trusted-набор из встроенного списка и пользовательского whitelist.
   const safeWhitelist = (customWhitelist || [])
     .map((domain) => normalizeHost(domain))
     .filter(isLikelyDomain);
@@ -26,6 +28,7 @@ export const resolveInspection = async ({
   const brandDomain = normalizeHost(signals?.brand?.domain || "");
   const formRisk = signals?.form || null;
 
+  // Сначала отрабатывают жёсткие правила: blacklist и явные trusted-домены.
   const inBlacklist = (blacklist || []).some(
     (domain) => cleanDomain === domain || cleanDomain.endsWith(`.${domain}`)
   );
@@ -95,6 +98,7 @@ export const resolveInspection = async ({
   const mlStatus = mlResult?.status || "error";
   const mlVerdict = mlResult?.verdict ?? null;
 
+  // Затем добавляем мягкие сигналы: бренд, форма, DOM-контент и ML.
   const contentRisk = signals?.content || null;
   const hasContentSignal = contentRisk?.level === "medium" || contentRisk?.level === "high";
   const hasSpoof = Boolean(spoofTarget);
@@ -171,6 +175,7 @@ export const resolveInspection = async ({
     }
   }
 
+  // Возвращаем не только verdict, но и диагностические поля для popup/history/tests.
   return {
     domain: cleanDomain,
     verdict,
@@ -189,4 +194,3 @@ export const resolveInspection = async ({
     cached: false
   };
 };
-

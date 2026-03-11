@@ -1,4 +1,5 @@
-// Pure history helpers reused by popup data layer and test runners.
+// RU: Чистые функции истории: формируют снимок последних проверок без доступа к chrome.storage.
+// EN: Pure history helpers used by popup data layer and test runners.
 import { HISTORY_LIMIT } from "./config.js";
 
 export const pruneHistoryByRetention = (items = [], days = 0, now = Date.now()) => {
@@ -10,6 +11,7 @@ export const pruneHistoryByRetention = (items = [], days = 0, now = Date.now()) 
   return items.filter((entry) => Number(entry.checkedAt || 0) >= cutoff);
 };
 
+// Приводим произвольный объект к форме записи истории, чтобы UI не зависел от частичных данных.
 export const normalizeHistoryEntry = (entry = {}, now = Date.now()) => ({
   domain: entry.domain,
   verdict: entry.verdict,
@@ -31,4 +33,3 @@ export const buildHistorySnapshot = (
   const normalized = normalizeHistoryEntry(nextEntry, now);
   return pruneHistoryByRetention([normalized, ...existing], retentionDays, now).slice(0, limit);
 };
-

@@ -1,9 +1,12 @@
+// RU: Интеграционный runner: прогоняет synthetic scenarios через resolveInspection и сверяет summary.
+// EN: Integration runner for synthetic scenarios and expected aggregate metrics.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 
 import { resolveInspection } from "../../CorgPhish/popup/inspection-core.js";
 import { buildIntegrationScenarios } from "./scenarios.mjs";
 
+// Сводим расширенные вердикты к трём пользовательским корзинам: safe / warning / block.
 const verdictBucket = (verdict) => {
   if (verdict === "phishing" || verdict === "blacklisted") return "block";
   if (verdict === "suspicious") return "warning";

@@ -1,7 +1,9 @@
-// UI-утилиты: темы, языки, состояния, рендер списков.
+// RU: UI-утилиты popup: тема, локализация, рендер состояний, история и списки.
+// EN: Popup UI helpers: theme, locale, state rendering, history and lists.
 import { VIEW_STATES } from "./config.js";
 import { formatTime } from "./utils.js";
 
+// Тема и плотность интерфейса задаются через data-атрибуты body.
 export const applyTheme = (theme, compactMode = false) => {
   const resolved = theme === "light" ? "light" : "dark";
   document.body.dataset.theme = resolved;

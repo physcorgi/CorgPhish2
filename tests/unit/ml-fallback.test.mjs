@@ -1,3 +1,5 @@
+// RU: Проверяет, как inspection-core ведёт себя при fallback-решении вместо полноценного ML.
+// EN: Covers inspection behaviour when ML returns fallback output.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -18,6 +20,7 @@ const runInspection = (overrides = {}) =>
     ...overrides
   });
 
+// Каждая запись массива превращается в отдельный node:test кейс.
 const tests = [
   ["fallback trusted on unknown domain stays suspicious", async () => {
     const result = await runInspection();

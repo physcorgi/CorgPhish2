@@ -1,3 +1,5 @@
+// RU: Проверяет низкоуровневые утилиты работы с доменами, похожестью и временем.
+// EN: Covers low-level domain normalization and similarity helpers.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -12,6 +14,7 @@ import {
   resolveHostname
 } from "../../CorgPhish/popup/utils.js";
 
+// Эти кейсы собраны вокруг граничных строк, которые чаще всего ломают нормализацию.
 const cases = [
   ["normalize strips protocol", () => assert.equal(normalizeHost("https://Example.com"), "example.com")],
   ["normalize strips www", () => assert.equal(normalizeHost("www.bank.ru"), "bank.ru")],

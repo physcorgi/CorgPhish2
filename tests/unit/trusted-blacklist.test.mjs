@@ -1,3 +1,5 @@
+// RU: Набор правил для trusted/whitelist/blacklist и основных escalations до suspicious/phishing.
+// EN: Tests core verdict decisions for trusted, whitelist, blacklist and spoofing.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -17,6 +19,7 @@ const runInspection = (overrides = {}) =>
     ...overrides
   });
 
+// Табличный формат сохраняет тесты короткими, а покрытие логики — широким.
 const tests = [
   ["invalid domain throws", async () => {
     await assert.rejects(() => runInspection({ hostname: "" }), /errors\.invalidDomain/);

@@ -1,4 +1,5 @@
-// Pure model helpers reused by popup, background, offscreen and test runners.
+// RU: Чистые функции для URL-feature engineering и fallback-эвристики.
+// EN: Pure model helpers reused by popup, background, offscreen and test runners.
 import { HEURISTIC_THRESHOLD, MODEL_THRESHOLD } from "./config.js";
 
 export const DEFAULT_MODEL_THRESHOLD = MODEL_THRESHOLD;
@@ -32,6 +33,7 @@ export const FEATURE_COLUMNS = [
 
 export const isIpDomain = (domain = "") => /^(?:\d{1,3}\.){3}\d{1,3}$/.test(domain);
 
+// Подготавливает строку URL к инференсу: модель ожидает полный URL, а не только hostname.
 export const safeUrl = (input = "") => {
   if (!input) return "";
   try {
@@ -41,6 +43,7 @@ export const safeUrl = (input = "") => {
   }
 };
 
+// Извлекает числовые признаки, совместимые с ONNX-моделью и heuristic fallback.
 export const extractFeatures = (rawUrl = "") => {
   const url = safeUrl(rawUrl);
   const features = {};
@@ -89,6 +92,7 @@ export const extractFeatures = (rawUrl = "") => {
   return { url, features };
 };
 
+// Простая интерпретируемая эвристика берёт на себя решение при недоступности ML-слоя.
 export const computeHeuristicProbability = (features = {}, options = {}) => {
   const riskyChars =
     (features.qty_at_url || 0) +

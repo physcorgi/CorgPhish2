@@ -1,4 +1,5 @@
-  // Модуль 2: работа с доменами, похожестью, брендовыми и контентными сигналами страницы.
+  // RU: Модуль 2. Доменная аналитика, похожесть на бренды и оценка риска по DOM-сигналам.
+  // EN: Module 2. Domain analytics, brand similarity and DOM-based risk scoring.
   // RU: Нормализуем хостнейм (URL/пути → домен, без www/точек, в нижний регистр).
   // EN: Normalize hostname (URL/paths → domain, strip www/trailing dot, lowercase).
   const normalizeHost = (hostname = "") => {

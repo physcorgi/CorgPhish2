@@ -1,3 +1,5 @@
+// RU: Проверяет локальное хранение настроек, списков и истории без реального браузера.
+// EN: Covers settings/lists/history persistence with a mocked Chrome API.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -21,6 +23,7 @@ const {
   saveWhitelist
 } = dataModule;
 
+// Сбрасываем состояние между тестами, чтобы кэш trusted-доменов не протекал между кейсами.
 const resetState = () => {
   chromeMock.state.local = {};
   chromeMock.state.sync = {};

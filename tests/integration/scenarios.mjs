@@ -1,3 +1,6 @@
+// RU: Генератор synthetic integration-сценариев. Держит числа в соответствии с testing summary.
+// EN: Synthetic integration scenario builder aligned with testing summary figures.
+// Базовые фабрики сценариев удобнее отдельных JSON-файлов: меньше шума и проще поддерживать пропорции выборки.
 const makeSafeScenario = (id, domain, variant = "trusted", extra = {}) => ({
   id,
   family: "safe",

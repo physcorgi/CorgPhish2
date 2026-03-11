@@ -1,3 +1,5 @@
+// RU: Тесты feature extraction и risk-scoring правил для fallback-эвристики.
+// EN: Tests for feature extraction and heuristic scoring rules.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -9,6 +11,7 @@ import {
   safeUrl
 } from "../../CorgPhish/popup/model-core.js";
 
+// Короткие табличные кейсы удобны для покрытия большого числа URL-признаков.
 const riskCases = [
   ["safeUrl adds https to raw domain", () => assert.equal(safeUrl("example.com"), "https://example.com/")],
   ["safeUrl keeps valid protocol", () => assert.equal(safeUrl("http://example.com"), "http://example.com/")],

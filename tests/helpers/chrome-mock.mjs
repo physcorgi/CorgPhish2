@@ -1,3 +1,5 @@
+// RU: Небольшой in-memory mock Chrome API для unit-тестов data layer.
+// EN: Small in-memory Chrome API mock for unit tests.
 export const createChromeMock = ({
   local = {},
   sync = {},
@@ -10,6 +12,7 @@ export const createChromeMock = ({
     trusted: [...trusted]
   };
 
+  // Повторяем поведение chrome.storage.get для строк, массивов и объекта с fallback-значениями.
   const read = (store, query) => {
     if (Array.isArray(query)) {
       return Object.fromEntries(query.map((key) => [key, store[key]]));

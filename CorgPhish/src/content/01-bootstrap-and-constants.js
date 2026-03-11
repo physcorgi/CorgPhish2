@@ -1,4 +1,5 @@
-// Модуль 1: bootstrap контент-скрипта, общие константы, состояние и словари интерфейса.
+// RU: Модуль 1. Общие константы, единое состояние content script и служебные helper-функции.
+// EN: Module 1. Shared constants, content-script state and common helpers.
 (() => {
   const BLACKLIST_KEY = "customBlockedDomains";
   const TEMP_ALLOW_KEY = "tempAllowDomains";
@@ -18,6 +19,7 @@
     bad: "#D65A5A",
     overlay: "rgba(43, 42, 40, 0.45)"
   };
+  // Бесплатные хостинги и конструкторы часто встречаются в фишинговых кампаниях.
   const FREE_HOST_SUFFIXES = [
     "wixsite.com",
     "wordpress.com",

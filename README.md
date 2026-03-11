@@ -14,13 +14,19 @@
   </a>
 </p>
 
-## Возможности
+## Что делает расширение
 - Локальная проверка домена по `trusted.json`, пользовательскому whitelist и blacklist.
 - Эвристика и локальная ONNX-модель без удалённых запросов.
 - Проверка брендовых признаков, форм, редиректов и подозрительных ссылок.
 - Pre-click защита и подсветка рискованных ссылок на странице.
 - Блокировка опасного сайта до ввода данных или скачивания файлов.
 - История проверок и быстрые действия в popup.
+
+Расширение работает полностью локально:
+- не требует внешнего API для вынесения вердикта;
+- хранит настройки, историю и пользовательские списки в `chrome.storage`;
+- использует ML только внутри браузера;
+- умеет падать обратно в эвристику, если ORT или offscreen недоступны.
 
 ## Скриншоты и демо
 <p align="left">
@@ -42,6 +48,13 @@
 5. На выходе расширение ставит один из вердиктов: `trusted`, `suspicious`, `phishing`, `blacklisted`.
 6. При опасном вердикте включается блокировка страницы, кнопки действий и запись в историю.
 
+## Архитектура
+- `popup` показывает состояние сайта, историю, настройки и ручные действия.
+- `background` кэширует trusted-список, показывает уведомления и создаёт offscreen-контекст для ML.
+- `offscreen` запускает локальный ONNX inference вне контекста страницы, чтобы CSP сайта не мешал модели.
+- `content script` анализирует DOM страницы, ссылки, формы, редиректы и при необходимости блокирует взаимодействие.
+- `blocked.html` открывается как отдельная безопасная страница, если сайт лучше не показывать пользователю вовсе.
+
 ## Установка
 1. Откройте `chrome://extensions`.
 2. Включите `Developer mode`.
@@ -60,6 +73,15 @@
 - `verify.sh` пересобирает content script, проверяет обязательные файлы и выводит версию из `manifest.json`.
 - `package.sh` создаёт релизный ZIP-архив в `dist/`.
 
+Типовой локальный цикл разработки:
+```bash
+./scripts/build-content.sh
+npm test
+./scripts/verify.sh
+```
+
+После этого достаточно перезагрузить расширение в `chrome://extensions`.
+
 ## Тесты
 Для проекта добавлен исполняемый test harness на встроенном `node:test`.
 
@@ -77,6 +99,13 @@ npm run test:coverage
 - Integration runner на `348` сценариев с проверкой итоговой сводки.
 - Coverage-отчёт для unit-части.
 
+Распределение unit-тестов:
+- `24` теста на нормализацию URL и доменов.
+- `28` тестов на правила риск-оценки и признаки URL.
+- `18` тестов на trusted/whitelist/blacklist.
+- `14` тестов на ML fallback и итоговые вердикты.
+- `12` тестов на локальное хранилище и историю.
+
 ## CI/CD
 - `.github/workflows/build.yml` проверяет проект на каждый `push` и `pull_request`.
 - `.github/workflows/release.yml` публикует релиз по тегу `vX.Y.Z`.
@@ -90,13 +119,14 @@ npm run test:coverage
 5. Отправить коммиты и тег в GitHub.
 
 ## Структура репозитория
-- `CorgPhish/` — код расширения.
+- `CorgPhish/` — код расширения, который реально загружается в браузер.
 - `CorgPhish/popup/` — popup: интерфейс, состояние, storage, ML и логика проверки.
 - `CorgPhish/src/content/` — модульные исходники контент-скрипта.
-- `CorgPhish/content.js` — итоговый content script, который реально загружается браузером.
+- `CorgPhish/content.js` — итоговый content script; вручную его не редактируют.
 - `CorgPhish/models/` — ONNX-модель.
-- `CorgPhish/vendor/ort/` — `onnxruntime-web`.
+- `CorgPhish/vendor/ort/` — вендорный `onnxruntime-web`; эти файлы не правятся вручную.
 - `CorgPhish/trusted.json` — встроенный trusted-список.
+- `tests/` — unit/integration тесты и helper-моки.
 - `docs/` — скриншоты, карта проекта и релизная документация.
 - `.github/` — workflows, Dependabot и шаблоны GitHub.
 - `scripts/` — локальные скрипты сборки и проверки.
@@ -113,6 +143,41 @@ npm run test:coverage
 - Экран блокировки: `CorgPhish/blocked.html`, `CorgPhish/blocked.css`, `CorgPhish/blocked.js`
 
 Если нужно вручную обновить trusted-кэш, удалите ключ `builtinTrustedDomains` из `chrome.storage.local` или переустановите расширение.
+
+## Что делает каждый основной файл
+- `CorgPhish/manifest.json` — описание расширения, прав, popup, background, content scripts и web accessible resources.
+- `CorgPhish/background.js` — service worker: trusted-кэш, системные уведомления, offscreen и служебные сообщения.
+- `CorgPhish/offscreen.html` — минимальная страница для offscreen-контекста.
+- `CorgPhish/offscreen.js` — запуск ORT и локального инференса в отдельном контексте.
+- `CorgPhish/blocked.html` — HTML экрана полной блокировки.
+- `CorgPhish/blocked.css` — стили экрана блокировки.
+- `CorgPhish/blocked.js` — действия на экране блокировки: назад, временный доступ, чёрный список, репорт.
+- `CorgPhish/popup.html` — каркас popup-интерфейса.
+- `CorgPhish/popup.css` — стили popup, истории и настроек.
+- `CorgPhish/popup/main.js` — точка входа popup; связывает UI, storage и проверку домена.
+- `CorgPhish/popup/ui.js` — рендер UI-состояний и списков.
+- `CorgPhish/popup/dom.js` — единый реестр DOM-элементов popup.
+- `CorgPhish/popup/data.js` — слой доступа к `chrome.storage` и trusted-спискам.
+- `CorgPhish/popup/utils.js` — нормализация доменов, похожесть, форматирование времени.
+- `CorgPhish/popup/config.js` — константы, ключи storage и словари переводов.
+- `CorgPhish/popup/inspection.js` — обёртка над inspection-core с загрузкой данных и коротким кэшем.
+- `CorgPhish/popup/inspection-core.js` — чистая логика итогового вердикта.
+- `CorgPhish/popup/model.js` — popup-слой локального ML и fallback.
+- `CorgPhish/popup/model-core.js` — извлечение признаков URL и эвристика.
+- `CorgPhish/popup/history-core.js` — чистые функции формирования истории.
+- `CorgPhish/popup/i18n.js` — переводчик строк интерфейса.
+- `CorgPhish/src/content/01-bootstrap-and-constants.js` — общее состояние, константы и bootstrap content script.
+- `CorgPhish/src/content/02-domain-and-content-risk.js` — доменные проверки, похожесть и риск-сигналы.
+- `CorgPhish/src/content/03-links-storage-redirects-antiscam.js` — pre-click проверка ссылок, редиректы и anti-scam UX.
+- `CorgPhish/src/content/04-sensitive-ui-and-signals.js` — предупреждения на странице и сбор сигналов для popup.
+- `CorgPhish/src/content/05-blocking-init-and-events.js` — блокировка действий пользователя и инициализация listeners.
+- `scripts/build-content.sh` — сборка `content.js` из модулей.
+- `scripts/verify.sh` — локальная верификация обязательных файлов и версии.
+- `scripts/package.sh` — упаковка расширения в ZIP.
+- `tests/helpers/chrome-mock.mjs` — mock `chrome.*` для unit-тестов.
+- `tests/unit/*.mjs` — модульные тесты чистой логики и storage layer.
+- `tests/integration/scenarios.mjs` — генератор synthetic integration-сценариев.
+- `tests/integration/run-integration.mjs` — runner для 348 интеграционных прогонов и сверки summary.
 
 ## Документация
 - Техническое описание: [CorgPhish/README.md](CorgPhish/README.md)
