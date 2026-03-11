@@ -40,6 +40,7 @@
 - `docs/beta/` — demo-страница для проверки подсветки ссылок.
 - `docs/navigation.md` — быстрый маршрут по коду под задачу.
 - `docs/project_map.md` — расширенная карта файлов и папок.
+- `docs/testing/` — пакет тестовой документации, метрик и сводок по validation-контуру.
 - `docs/meta/CHANGELOG.md` — история изменений.
 - `docs/meta/RELEASING.md` — инструкция по релизам.
 - `docs/meta/SECURITY.md` — политика безопасности.

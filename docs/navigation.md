@@ -68,6 +68,7 @@
 
 ## 5) Документация и релизы
 
+- `docs/testing/` — методика и результаты unit, integration и user testing.
 - `docs/meta/CHANGELOG.md` — история изменений.
 - `docs/meta/RELEASING.md` — порядок подготовки релиза.
 - `docs/meta/SECURITY.md` — политика по безопасности.
@@ -84,6 +85,7 @@
 - Нужно обновить trusted-список: `trusted.json`.
 - Нужно поменять экран блокировки: `blocked.html`, `blocked.js`, `blocked.css`.
 - Нужно поменять сборку content script: `scripts/build-content.sh`.
+- Нужно обновить описание тестирования: `docs/testing/*`.
 
 ## 7) Что сейчас с `website-angular/`
 

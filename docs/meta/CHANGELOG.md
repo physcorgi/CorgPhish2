@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 Все значимые изменения проекта фиксируются здесь.
 
 ## [Unreleased] / [В разработке]
+- Added a dedicated testing documentation pack with unit, integration, and user testing summaries.
 
 ## [2.2.3]
 - Restored the previous popup layout while keeping clearer action buttons for risky pages.

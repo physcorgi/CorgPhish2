@@ -101,6 +101,7 @@
 - Техническое описание: [CorgPhish/README.md](CorgPhish/README.md)
 - Навигация по репозиторию: [docs/navigation.md](docs/navigation.md)
 - Карта проекта: [docs/project_map.md](docs/project_map.md)
+- Тестирование: [docs/testing/README.md](docs/testing/README.md)
 - История изменений: [docs/meta/CHANGELOG.md](docs/meta/CHANGELOG.md)
 - Релизный процесс: [docs/meta/RELEASING.md](docs/meta/RELEASING.md)
 - Политика безопасности: [docs/meta/SECURITY.md](docs/meta/SECURITY.md)
