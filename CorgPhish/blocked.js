@@ -27,6 +27,7 @@ const saveBlacklist = (domains) =>
     chrome.storage.local.set({ [BLACKLIST_KEY]: domains }, resolve);
   });
 
+// Добавление в ЧС здесь дублируется локально, потому что blocked page живёт отдельно от popup.
 const addToBlacklist = async (domain) => {
   if (!domain) return;
   const current = await loadBlacklist();
@@ -47,6 +48,7 @@ const saveTempAllow = (map) =>
     chrome.storage.local.set({ [TEMP_ALLOW_KEY]: map }, resolve);
   });
 
+// Временное разрешение удобно для ложных срабатываний и ручной перепроверки пользователем.
 const allowTemporarily = async (domain, minutes = 5) => {
   if (!domain) return;
   const map = await loadTempAllow();
@@ -80,6 +82,7 @@ const reasonLabels = {
   redirectPhishing: "Опасный редирект"
 };
 
+// Меняем копирайт и заголовок страницы в зависимости от сценария блокировки.
 reasonBadge.textContent = reasonLabels[reason] || reasonLabels.phishing;
 
 if (reason === "blacklist" || reason === "linkBlacklist") {
@@ -125,6 +128,7 @@ backBtn.addEventListener("click", () => {
 allowBtn.addEventListener("click", async () => {
   if (!domain || !originalUrl) return;
   await allowTemporarily(domain, 5);
+  // Возвращаем пользователя именно на исходный URL, а не просто на домен.
   chrome.tabs.update({ url: originalUrl });
 });
 

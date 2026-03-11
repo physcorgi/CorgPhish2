@@ -38,6 +38,7 @@ const loadSettings = () =>
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message) return;
 
+  // Главный ML-роутинг: popup не тянет модель напрямую, а просит background отдать результат.
   if (message.type === "predictUrlBg") {
     (async () => {
       try {
@@ -78,6 +79,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
 
         // Если offscreen не поднялся, всё равно возвращаем бинарный ответ через эвристику.
+        // Это важно, чтобы UI и content script не оставались без вердикта.
         if (!result) {
           const { url, features } = extractFeatures(message.url);
           if (!url) {
@@ -95,6 +97,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // Системные уведомления включаются отдельно в настройках и не мешают базовой защите.
   if (message.type === "riskNotification") {
     loadSettings().then((settings) => {
       if (!settings.systemNotifyOnRisk) {
@@ -117,6 +120,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // Trusted-список отдаём из local cache, а если кэш пустой — лениво прогружаем из trusted.json.
   if (message.type === "getTrustedDomains") {
     (async () => {
       try {
@@ -146,9 +150,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  // На установке заранее прогреваем trusted-кэш, чтобы первая проверка была быстрее.
   cacheTrustedList();
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  // После рестарта браузера кэш тоже обновляем, чтобы он не зависел от предыдущей сессии.
   cacheTrustedList();
 });

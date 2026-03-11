@@ -16,7 +16,7 @@ const HEURISTIC_THRESHOLD = DEFAULT_HEURISTIC_THRESHOLD;
 let ortScriptPromise = null;
 let sessionPromise = null;
 
-  // Runtime ORT загружаем один раз и переиспользуем между запросами.
+// Runtime ORT загружаем один раз и переиспользуем между запросами.
 const loadOrt = () => {
   if (globalThis.ort) {
     return Promise.resolve(globalThis.ort);
@@ -35,7 +35,7 @@ const loadOrt = () => {
   return ortScriptPromise;
 };
 
-  // Сессия модели тяжёлая, поэтому кешируется на весь жизненный цикл offscreen-документа.
+// Сессия модели тяжёлая, поэтому кешируется на весь жизненный цикл offscreen-документа.
 const ensureSession = async () => {
   if (sessionPromise) return sessionPromise;
   sessionPromise = (async () => {
@@ -57,13 +57,14 @@ const ensureSession = async () => {
   return sessionPromise;
 };
 
-  // Основной сценарий: модель; резервный — эвристика с тем же бинарным вердиктом.
+// Основной сценарий: модель; резервный — эвристика с тем же бинарным вердиктом.
 const predictOffscreen = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
   const { url, features } = extractFeatures(rawUrl);
   if (!url) {
     throw new Error("invalid_url");
   }
   try {
+    // URL подаётся как string-тензор, а числовые признаки — отдельными float32 тензорами.
     const ort = await loadOrt();
     const session = await ensureSession();
     const feeds = { url: new ort.Tensor("string", [url], [1, 1]) };
@@ -81,6 +82,7 @@ const predictOffscreen = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
     const labelTensor =
       output.label || output.output_label || ordered.find((t, idx) => idx !== ordered.indexOf(probTensor));
 
+    // Модель может вернуть либо probabilities, либо только label — поддерживаем оба варианта.
     let probability = null;
     if (probTensor?.data?.length) {
       const data = probTensor.data;
@@ -95,6 +97,7 @@ const predictOffscreen = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
     }
     return { status: "ok", verdict, probability, threshold };
   } catch (error) {
+    // Любая ошибка ORT/сессии не должна ломать защиту: сразу уходим в локальную эвристику.
     const fallback = heuristicVerdict(features, HEURISTIC_THRESHOLD);
     return {
       status: "fallback",
@@ -105,7 +108,7 @@ const predictOffscreen = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
   }
 };
 
-  // Единственная внешняя точка входа для background.js.
+// Единственная внешняя точка входа для background.js.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "predictOffscreen") {
     predictOffscreen(message.url, message.threshold).then(
