@@ -1,9 +1,12 @@
+// RU: Offscreen-документ запускает ORT вне контекста страницы, чтобы CSP сайта не ломал ML.
+// EN: Offscreen document runs ORT outside page context so site CSP does not break ML.
 (() => {
   const MODEL_PATH = chrome.runtime.getURL("models/hybrid_tfidf_num.onnx");
   const ORT_BASE = chrome.runtime.getURL("vendor/ort/");
   const DEFAULT_THRESHOLD = 0.7;
   const HEURISTIC_THRESHOLD = 0.6;
 
+  // Этот список должен совпадать с popup/model.js и background.js.
   const FEATURE_COLUMNS = [
     "length_url",
     "qty_dot_url",
@@ -111,6 +114,7 @@
     return { verdict, probability };
   };
 
+  // Runtime ORT загружаем один раз и переиспользуем между запросами.
   const loadOrt = () => {
     if (globalThis.ort) {
       return Promise.resolve(globalThis.ort);
@@ -129,6 +133,7 @@
     return ortScriptPromise;
   };
 
+  // Сессия модели тяжёлая, поэтому кешируется на весь жизненный цикл offscreen-документа.
   const ensureSession = async () => {
     if (sessionPromise) return sessionPromise;
     sessionPromise = (async () => {
@@ -150,6 +155,7 @@
     return sessionPromise;
   };
 
+  // Основной сценарий: модель; резервный — эвристика с тем же бинарным вердиктом.
   const predictOffscreen = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
     const { url, features } = extractFeatures(rawUrl);
     if (!url) {
@@ -192,6 +198,7 @@
     }
   };
 
+  // Единственная внешняя точка входа для background.js.
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === "predictOffscreen") {
       predictOffscreen(message.url, message.threshold).then(

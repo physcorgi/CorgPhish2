@@ -35,6 +35,7 @@ let historyFilter = "all";
 let settingsTab = "options";
 let lastInspectedUrl = "";
 
+// Текущий translator строится из активных настроек, поэтому язык можно менять без перезагрузки popup.
 const getTranslator = () => (key, params) => baseTranslate(currentSettings.language, key, params);
 
 
@@ -63,6 +64,7 @@ const setStatusMessage = (text = "", tone = "info") => {
   dom.statusBanner.classList.remove("is-hidden");
 };
 
+// Для кнопки репорта стараемся собрать полноценный URL даже если в результате есть только домен.
 const resolveReportUrl = (rawUrl, domain) => {
   const candidate = String(rawUrl || "").trim();
   if (candidate) {
@@ -135,6 +137,7 @@ const fetchPageSignals = (tabId) =>
 
 const getInspectOptions = () => ({ strictMode: currentSettings.strictMode });
 
+// Поиск и фильтрация истории идут поверх сохранённых записей без повторной проверки сайтов.
 const filterHistoryItems = (items = []) => {
   const query = historyQuery.trim().toLowerCase();
   return items.filter((item) => {
@@ -306,6 +309,7 @@ const sendPhishingBlock = (tabId, payload) => {
 
 // RU: Применяем результат инспекции к UI и истории.
 // EN: Apply inspection result to UI and history.
+// Синхронизируем вердикт одновременно в UI, истории и активной вкладке.
 const applyInspectionResult = async (result, options = {}) => {
   const { shouldAlert = false, source = "active", tabId, inspectedUrl = "" } = options;
   const t = getTranslator();
@@ -371,6 +375,7 @@ const applyInspectionResult = async (result, options = {}) => {
   }
 };
 
+// Основной сценарий popup: читаем текущую вкладку, получаем сигналы content script и считаем вердикт.
 const checkActiveTab = async () => {
   const t = getTranslator();
   setStatusMessage("");

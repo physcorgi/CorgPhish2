@@ -1,3 +1,4 @@
+  // Модуль 2: работа с доменами, похожестью, брендовыми и контентными сигналами страницы.
   // RU: Нормализуем хостнейм (URL/пути → домен, без www/точек, в нижний регистр).
   // EN: Normalize hostname (URL/paths → domain, strip www/trailing dot, lowercase).
   const normalizeHost = (hostname = "") => {
@@ -152,4 +153,3 @@
       scored.sort((a, b) => b.weight - a.weight)[0]?.key || reasons[0];
     return { score, level, reasons, primaryReason };
   };
-

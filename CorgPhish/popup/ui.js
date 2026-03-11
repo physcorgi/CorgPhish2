@@ -8,6 +8,7 @@ export const applyTheme = (theme, compactMode = false) => {
   document.body.dataset.density = compactMode ? "compact" : "cozy";
 };
 
+// Центрально обновляем тексты интерфейса, чтобы переключение языка не ломало текущее состояние.
 export const applyLanguage = (dom, translate, language) => {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
@@ -127,6 +128,7 @@ export const renderBlacklist = (dom, translate, domains = []) => {
   renderDomainList(dom.blacklistList, translate, domains, "blacklist.empty");
 };
 
+// Главный рендерер карточки статуса в popup.
 export const applyState = (dom, translate, stateKey, context = {}) => {
   const resolveTone = (key) => {
     if (key === "phishing" || key === "blacklisted") return "bad";

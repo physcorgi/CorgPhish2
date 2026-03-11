@@ -7,6 +7,7 @@ import { predictUrl } from "./model.js";
 const CACHE_TTL_MS = 5000;
 let lastInspection = null;
 
+// Главный решатель вердикта: объединяет списки, сигналы страницы, похожесть домена и ML.
 export const inspectDomain = async (
   hostname,
   customWhitelist = [],
@@ -34,6 +35,7 @@ export const inspectDomain = async (
   const strictMode = Boolean(options?.strictMode);
   const brandDomain = normalizeHost(signals?.brand?.domain || "");
   const formRisk = signals?.form || null;
+  // Ключ кэша зависит не только от URL, но и от сигналов формы/бренда и strict mode.
   const signalKey = JSON.stringify({
     brand: brandDomain,
     form: normalizeHost(formRisk?.actionHost || ""),
@@ -111,6 +113,7 @@ export const inspectDomain = async (
     return result;
   }
 
+  // spoofTarget отвечает на вопрос: "под какой доверенный бренд пытается замаскироваться домен?"
   const spoofTarget = hasListData ? brandDomain || findSpoofCandidate(cleanDomain, trustedList) : brandDomain;
   const officialDomain = spoofTarget || null;
   const targetUrl = fullUrl || (cleanDomain ? `https://${cleanDomain}` : "");
@@ -144,6 +147,7 @@ export const inspectDomain = async (
     sourceKey = "status.sourceValue.levenshtein";
   }
 
+  // ML влияет на итог, но сильные сигналы страницы могут повысить вердикт и без него.
   if (mlStatus === "ok" || mlStatus === "fallback") {
     if (mlVerdict === "phishing") {
       verdict = "phishing";

@@ -1,3 +1,4 @@
+  // Модуль 4: предупреждения на странице и сбор сигналов для popup/inspection.
   const createSensitiveBanner = () => {
     const existing = document.getElementById("corgphish-sensitive-banner");
     if (existing) return existing;
@@ -25,6 +26,7 @@
     return banner;
   };
 
+  // Баннер срабатывает ещё до полной блокировки, когда пользователь начинает вводить чувствительные данные.
   const showSensitiveWarning = (hintType = "field") => {
     if (state.active || pageRiskVerdict === "trusted") return;
     const now = Date.now();
@@ -233,4 +235,3 @@
     const content = detectContentRisk(hostname, form, brand);
     return { brand, form, content };
   };
-

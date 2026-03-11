@@ -1,4 +1,4 @@
-// Контент-скрипт: реагирует на вердикт ML/ЧС, блокирует страницу, формы и загрузки.
+// Модуль 1: bootstrap контент-скрипта, общие константы, состояние и словари интерфейса.
 (() => {
   const BLACKLIST_KEY = "customBlockedDomains";
   const TEMP_ALLOW_KEY = "tempAllowDomains";
@@ -41,6 +41,7 @@
     urgent:
       /(urgent|immediately|suspend|blocked|disable|limited|expire|risk|срочно|немедленно|заблок|огранич|истек|риск|под угрозой)/i
   };
+  // Ограничиваем массовое сканирование ссылок, чтобы не перегружать тяжёлые страницы.
   const LINK_SCAN = {
     maxLinks: 220,
     maxDomains: 50,

@@ -1,6 +1,8 @@
+// Экран блокировки: показывает причину, даёт выйти, временно разрешить домен или отправить репорт.
 const BLACKLIST_KEY = "customBlockedDomains";
 const TEMP_ALLOW_KEY = "tempAllowDomains";
 
+// blocked.html работает отдельно от popup/content, поэтому держит собственные storage-утилиты.
 const normalizeHost = (hostname = "") => {
   const trimmed = hostname.trim();
   if (!trimmed) return "";
@@ -52,6 +54,7 @@ const allowTemporarily = async (domain, minutes = 5) => {
   await saveTempAllow(map);
 };
 
+// Весь контекст blocked page получает из query-параметров, переданных content script.
 const params = new URLSearchParams(window.location.search);
 const domain = normalizeHost(params.get("domain") || "");
 const reason = params.get("reason") || "phishing";
@@ -106,6 +109,7 @@ if (official) {
   officialBtn.classList.remove("is-hidden");
 }
 
+// Если history назад пустой, просим background закрыть текущую вкладку.
 const closeTab = () => {
   chrome.runtime.sendMessage({ type: "closeTab" });
 };
@@ -139,6 +143,7 @@ officialBtn.addEventListener("click", () => {
 reportBtn.addEventListener("click", async () => {
   const targetUrl = originalUrl || (domain ? `https://${domain}` : "");
   if (!targetUrl) return;
+  // Одновременно готовим текст отчёта для буфера и открываем форму Safe Browsing.
   const reportText = [
     "CorgPhish phishing report",
     `URL: ${targetUrl}`,

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Проверка проекта перед релизом и CI: пересборка content script, версия и обязательные файлы.
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$ROOT_DIR/CorgPhish/manifest.json"
 BUILD_CONTENT="$ROOT_DIR/scripts/build-content.sh"

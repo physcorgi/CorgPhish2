@@ -1,3 +1,4 @@
+  // Модуль 5: блокировка взаимодействий, переход на blocked.html и инициализация событий страницы.
   // RU: Создаём блокирующий оверлей с кнопками действий.
   // EN: Create blocking overlay with action buttons.
   const createOverlay = (domain, onExit, onBlacklist, onAllow) => {

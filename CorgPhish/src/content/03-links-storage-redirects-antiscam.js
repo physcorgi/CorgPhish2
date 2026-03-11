@@ -1,3 +1,4 @@
+  // Модуль 3: pre-click логика, подсветка ссылок, local storage и защита от редиректов/скама.
   const scheduleLinkScan = () => {
     if (!linkHighlightEnabled) return;
     if (linkScanTimer) return;
@@ -77,6 +78,7 @@
     }
   };
 
+  // Сканируем ограниченное число ссылок и проверяем их батчами, чтобы не подвесить страницу.
   const scanLinkTargets = async () => {
     if (!linkHighlightEnabled) return;
     ensureLinkStyles();

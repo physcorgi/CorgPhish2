@@ -7,6 +7,7 @@ const ORT_BASE = chrome.runtime.getURL("vendor/ort/");
 const DEFAULT_THRESHOLD = MODEL_THRESHOLD;
 const FALLBACK_THRESHOLD = HEURISTIC_THRESHOLD ?? DEFAULT_THRESHOLD;
 
+// Набор признаков должен быть идентичен background.js и offscreen.js.
 const FEATURE_COLUMNS = [
   "length_url",
   "qty_dot_url",
@@ -223,6 +224,7 @@ const heuristicVerdict = (features) => {
   return probability >= DEFAULT_THRESHOLD ? "phishing" : "trusted";
 };
 
+// background — основной путь предсказания, потому что он не зависит от CSP открытого сайта.
 const predictViaBackground = (rawUrl, threshold) =>
   new Promise((resolve, reject) => {
     try {
@@ -273,7 +275,7 @@ export const predictUrl = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
     }
   }
 
-  // 2) Пытаемся локальный ORT (если не заблокирован CSP).
+  // 2) Если background не помог, пробуем локальный ORT прямо в popup.
   try {
     const { url, features } = extractFeatures(rawUrl);
     if (!url) {
@@ -319,6 +321,7 @@ export const predictUrl = async (rawUrl, threshold = DEFAULT_THRESHOLD) => {
   } catch (error) {
     console.warn("ML predict failed", error);
     const message = String(error?.message || error || "");
+    // Известные падения ORT отключают повторные попытки, чтобы не спамить одними и теми же ошибками.
     if (
       /NormalizerNorm/i.test(message) ||
       /tensor\(float\).*tensor\(double\)/i.test(message) ||

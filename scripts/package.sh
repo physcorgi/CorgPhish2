@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Сборка релизного ZIP с актуальным content.js и версией из manifest.json.
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MANIFEST="$ROOT_DIR/CorgPhish/manifest.json"
 BUILD_CONTENT="$ROOT_DIR/scripts/build-content.sh"

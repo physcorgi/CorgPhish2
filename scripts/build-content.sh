@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Склеивает модульные исходники content script в итоговый CorgPhish/content.js.
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC_DIR="$ROOT_DIR/CorgPhish/src/content"
 OUT_FILE="$ROOT_DIR/CorgPhish/content.js"

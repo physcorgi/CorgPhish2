@@ -1,6 +1,6 @@
 {
   "name": "CorgPhish",
-  "description": "Ai powered phishing detection extension",
+  "description": "Local phishing detection extension for Chrome/Chromium",
   "version": "2.2.3",
   "manifest_version": 3,
   "icons": {

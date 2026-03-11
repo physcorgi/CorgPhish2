@@ -11,6 +11,7 @@ const DEFAULT_THRESHOLD = MODEL_THRESHOLD;
 const FALLBACK_THRESHOLD = HEURISTIC_THRESHOLD ?? DEFAULT_THRESHOLD;
 
 // Lightweight heuristic predictor (без ORT) прямо в background.
+// Набор признаков должен совпадать с popup/model.js и offscreen.js.
 const FEATURE_COLUMNS = [
   "length_url",
   "qty_dot_url",
@@ -116,6 +117,7 @@ const heuristicVerdict = (features, threshold = DEFAULT_THRESHOLD) => {
   return { verdict, probability };
 };
 
+// Кешируем trusted.json в local storage, чтобы popup/content не читали файл повторно.
 const cacheTrustedList = async () => {
   try {
     const response = await fetch(chrome.runtime.getURL("trusted.json"));
@@ -145,7 +147,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "predictUrlBg") {
     (async () => {
       try {
-        // Попытка маршрутизировать в offscreen-документ (ORT в чистой среде расширения).
+        // Основной путь ML: offscreen-документ с ORT в контексте расширения.
         const ensureOffscreen = async () => {
           const reasons = ["DOM_SCRAPING"];
           const offscreenUrl = chrome.runtime.getURL("offscreen.html");
@@ -181,6 +183,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           console.warn("CorgPhish: offscreen predict failed", offscreenError);
         }
 
+        // Если offscreen не поднялся, всё равно возвращаем бинарный ответ через эвристику.
         if (!result) {
           const { url, features } = extractFeatures(message.url);
           if (!url) {
@@ -238,6 +241,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  // blocked.html не всегда может закрыть вкладку сама, поэтому делаем это через background.
   if (message.type === "closeTab" && sender?.tab?.id) {
     chrome.tabs.remove(sender.tab.id);
     sendResponse?.({ ok: true });
